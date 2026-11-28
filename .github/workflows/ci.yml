@@ -1,0 +1,95 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: Lint, types, tests, package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          version: latest
+          enable-cache: true
+      - name: Install
+        run: uv sync --locked --extra dev
+      - name: Lint
+        run: uv run ruff check .
+      - name: Type check
+        run: uv run mypy src
+      - name: Validate configuration
+        run: uv run usage-metering validate --config examples/config.yaml --json
+      - name: Default tests (SQLite, TestClient)
+        run: uv run pytest -m "not integration and not gpu" -q
+      - name: Offline demo
+        run: uv run usage-metering demo
+      - name: Build package
+        run: uv build
+
+  tests:
+    name: Python ${{ matrix.python-version }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          version: latest
+          python-version: ${{ matrix.python-version }}
+          enable-cache: true
+      - name: Install
+        run: uv sync --locked --extra dev
+      - name: Version
+        run: uv run usage-metering version
+      - name: Tests
+        run: uv run pytest -m "not integration and not gpu" -q
+
+  postgres:
+    name: PostgreSQL integration
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: metering
+          POSTGRES_PASSWORD: test-password
+          POSTGRES_DB: metering_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U metering -d metering_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      DATABASE_URL: postgresql://metering:test-password@127.0.0.1:5432/metering_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          version: latest
+          enable-cache: true
+      - name: Install
+        run: uv sync --locked --extra dev
+      - name: Migrations and PostgreSQL integration tests
+        run: uv run pytest -m integration -q
+
+  docker:
+    name: Docker build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image (no push)
+        run: docker build --tag inference-usage-metering:ci .

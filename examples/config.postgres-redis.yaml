@@ -1,0 +1,29 @@
+apiVersion: pai/v1
+kind: MeteringConfig
+metadata:
+  name: postgres-redis-demo
+spec:
+  database:
+    url: ${DATABASE_URL}
+  server:
+    host: 0.0.0.0
+    port: 8081
+  ingestion:
+    max_batch_size: 500
+    max_metadata_bytes: 4096
+  aggregation:
+    max_page_size: 1000
+    max_export_rows: 100000
+  retention:
+    days: 90
+    batch_size: 1000
+  rate_limit:
+    enabled: true
+    backend: redis
+    redis_url: ${REDIS_URL}
+    ingest_per_minute: 6000
+    read_per_minute: 1200
+    fail_closed: true
+  logging:
+    level: info
+    format: json

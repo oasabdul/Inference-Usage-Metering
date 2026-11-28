@@ -1,0 +1,60 @@
+name: inference-usage-metering
+
+services:
+  metering:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      # Replace the password through POSTGRES_PASSWORD or an external secret.
+      DATABASE_URL: postgresql+psycopg://metering:${POSTGRES_PASSWORD:-development-only-password}@postgres:5432/metering
+      PAI_LOG_LEVEL: info
+      PAI_LOG_FORMAT: json
+      PAI_SERVICE_NAME: inference-usage-metering
+    command:
+      - sh
+      - -c
+      - >-
+        usage-metering migrate --config /app/config.yaml &&
+        exec usage-metering serve --config /app/config.yaml --host 0.0.0.0
+    ports:
+      - "8081:8081"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8081/ready', timeout=2).read()"
+      interval: 15s
+      timeout: 3s
+      retries: 5
+      start_period: 15s
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: metering
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-development-only-password}
+      POSTGRES_DB: metering
+    volumes:
+      - metering-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U metering -d metering"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  metering-postgres:
