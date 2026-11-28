@@ -15,9 +15,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   exports.
 - Argon2id API keys with `ingest`, `read`, and `admin` scopes, expiration,
   revocation, last-used tracking, and audit records.
-- Strict event validation with RFC 3339 timestamps, duration consistency
-  warnings, token/usage-status rules, metadata size limits, unknown-field
-  rejection, and a recursive prompt/completion/credential denylist.
+- Strict event validation with RFC 3339 timestamps, tenant IDs in the collection
+  form `tenant_<3-63 character slug>`, duration consistency warnings,
+  token/usage-status rules, metadata size limits, unknown-field rejection, and a
+  recursive prompt/completion/credential denylist.
 - SQLAlchemy 2.x persistence for PostgreSQL and SQLite with packaged Alembic
   migration `0001_initial` and fail-closed schema verification at startup.
 - UTC half-open aggregation rules: requests by status, successful-token sums
