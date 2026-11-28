@@ -12,7 +12,7 @@ import secrets
 EVENT_ID_RE = re.compile(r"^evt_[0-9a-f]{32}$")
 REQUEST_ID_RE = re.compile(r"^req_[0-9a-f]{32}$")
 KEY_ID_RE = re.compile(r"^key_[0-9a-f]{32}$")
-TENANT_ID_RE = re.compile(r"^tenant_[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$")
+TENANT_ID_RE = re.compile(r"^tenant_[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$")
 AUDIT_ID_RE = re.compile(r"^aud_[0-9a-f]{32}$")
 
 # The plaintext API key is ``key_<32 hex>.<url-safe secret>``. Only the key ID

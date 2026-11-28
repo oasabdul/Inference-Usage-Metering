@@ -171,7 +171,7 @@ class EventIn(BaseModel):
         if value is not None and not TENANT_ID_RE.fullmatch(value):
             raise ValueError(
                 "tenant_id must match tenant_<lowercase slug> "
-                "(^tenant_[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$)"
+                "(^tenant_[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$)"
             )
         return value
 
@@ -250,7 +250,7 @@ class KeyCreateIn(BaseModel):
         if not TENANT_ID_RE.fullmatch(value):
             raise ValueError(
                 "tenant_id must match tenant_<lowercase slug> "
-                "(^tenant_[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$)"
+                "(^tenant_[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$)"
             )
         return value
 

@@ -171,7 +171,7 @@ def create_api_key(
 ) -> CreatedApiKey:
     if not is_valid_tenant_id(tenant_id):
         raise ValueError(
-            "tenant must match ^tenant_[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$"
+            "tenant must match ^tenant_[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$"
         )
     if scope not in SCOPES:
         raise ValueError("scope must be one of: ingest, read, admin")
