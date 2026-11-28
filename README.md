@@ -21,7 +21,7 @@ The service is useful on its own. It does not require the other repositories in 
 - **Idempotent ingestion** — `event_id` is a primary key; duplicate deliveries return `200` with `duplicate: true`, while first delivery returns `201`.
 - **Batch ingestion** — up to 500 events by default, with per-event results. Atomic mode rejects the whole batch on one invalid event.
 - **Tenant-scoped auth** — Argon2id-hashed API keys with `ingest`, `read`, and `admin` scopes. Tenant filters are enforced in the query layer.
-- **Accounting-safe aggregation** — daily, monthly, model, customer, and custom groupings in UTC with half-open intervals. Failed, cancelled, and partial events are counted as requests but excluded from successful-token totals.
+- **Accounting-safe aggregation** — daily, monthly, model, API-key, customer, and custom groupings in UTC with half-open intervals. Failed, cancelled, and partial events are counted as requests but excluded from successful-token totals.
 - **Missing usage is visible** — token fields stay `NULL`; aggregate sums return `NULL` when no known values exist; `usage_coverage` reports known-usage coverage.
 - **JSON and CSV exports** — stable CSV header, JSON `data`/`meta` envelope, `Content-Disposition`, row-count limits, and streaming responses.
 - **Retention** — bounded batched deletion of old usage events; API-key and audit records are retained.
@@ -75,6 +75,7 @@ Core components:
 | `GET` | `/v1/usage/daily` | Daily aggregation |
 | `GET` | `/v1/usage/monthly` | Monthly aggregation |
 | `GET` | `/v1/usage/models` | Usage grouped by model |
+| `GET` | `/v1/usage/keys` | Usage grouped by API key |
 | `GET` | `/v1/usage/customers` | Usage grouped by tenant |
 | `GET` | `/v1/usage/export?format=csv\|json` | Streaming export |
 | `GET` | `/health` | Liveness |

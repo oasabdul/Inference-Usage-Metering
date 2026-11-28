@@ -128,6 +128,7 @@ Dedicated groups:
 - `/v1/usage/daily`: UTC day + requested dimensions
 - `/v1/usage/monthly`: UTC month + requested dimensions
 - `/v1/usage/models`: model only
+- `/v1/usage/keys`: API key only
 - `/v1/usage/customers`: tenant only
 - `/v1/usage?granularity=day|month&group_by=...`: period + dimensions
 - `/v1/usage?group_by=...` with `granularity=none`: dimensions only
@@ -165,6 +166,7 @@ Ordering:
 - daily: date ascending, then canonical dimensions
 - monthly: month ascending, then canonical dimensions
 - models: model ascending
+- keys: `api_key_id` ascending
 - customers: tenant ascending
 - granularity `none` + dimensions: canonical dimensions
 

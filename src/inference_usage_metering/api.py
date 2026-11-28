@@ -378,6 +378,51 @@ def usage_models(
     return {"data": rows, "meta": meta}
 
 
+@router.get("/v1/usage/keys", tags=["usage"])
+def usage_keys(
+    principal: ReadPrincipal,
+    session: SessionDep,
+    settings: SettingsDep,
+    tenant_id: str | None = Query(default=None),
+    model: str | None = Query(default=None),
+    api_key_id: str | None = Query(default=None),
+    status: str | None = Query(default=None),
+    start: datetime | None = Query(default=None),
+    end: datetime | None = Query(default=None),
+    limit: int | None = Query(default=None, ge=1),
+    offset: int = Query(default=0, ge=0),
+) -> dict[str, Any]:
+    filters = _usage_filters(
+        principal,
+        settings,
+        tenant_id=tenant_id,
+        model=model,
+        api_key_id=api_key_id,
+        status=status,
+        start=start,
+        end=end,
+        group_by=None,
+    )
+    page_limit, page_offset = _page(settings, limit, offset)
+    rows, has_more = grouped_rows(
+        session,
+        filters,
+        granularity=None,
+        group_by=("api_key_id",),
+        limit=page_limit,
+        offset=page_offset,
+    )
+    meta = build_meta(
+        filters,
+        granularity="none",
+        limit=page_limit,
+        offset=page_offset,
+        has_more=has_more,
+        extra={"grouped_by": ["api_key_id"]},
+    )
+    return {"data": rows, "meta": meta}
+
+
 @router.get("/v1/usage/customers", tags=["usage"])
 def usage_customers(
     principal: ReadPrincipal,

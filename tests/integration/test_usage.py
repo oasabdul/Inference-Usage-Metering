@@ -283,6 +283,199 @@ def test_pagination_and_page_limit(
     assert invalid_group.json()["error"]["code"] == "invalid_group_by"
 
 
+def test_key_usage_aggregation(
+    client: TestClient,
+    keys: dict[str, str],
+    auth: Callable[[str], dict[str, str]],
+    event_factory: Callable[..., dict[str, Any]],
+) -> None:
+    _seed_usage(client, keys, auth, event_factory)
+    response = client.get(
+        "/v1/usage/keys", params=_window(), headers=auth(keys["admin_key"])
+    )
+    assert response.status_code == 200
+    payload = response.json()
+    rows = {row["api_key_id"]: row for row in payload["data"]}
+    assert set(rows) == {keys["acme_ingest_id"], keys["globex_ingest_id"]}
+
+    acme = rows[keys["acme_ingest_id"]]
+    assert acme["requests"] == 3
+    assert acme["successful"] == 2
+    assert acme["failed"] == 1
+    assert acme["cancelled"] == 0
+    assert acme["partial"] == 0
+    assert acme["input_tokens"] == 50
+    assert acme["output_tokens"] == 70
+    assert acme["total_tokens"] == 120
+    assert acme["usage_coverage"] == 1.0
+
+    globex = rows[keys["globex_ingest_id"]]
+    assert globex["requests"] == 1
+    assert globex["successful"] == 1
+    assert globex["input_tokens"] == 7
+    assert globex["total_tokens"] == 15
+    assert payload["meta"]["grouped_by"] == ["api_key_id"]
+    assert payload["meta"]["has_more"] is False
+    assert payload["meta"]["limit"] == 10
+    assert payload["meta"]["offset"] == 0
+
+
+def test_key_usage_tenant_isolation_and_scope(
+    client: TestClient,
+    keys: dict[str, str],
+    auth: Callable[[str], dict[str, str]],
+    event_factory: Callable[..., dict[str, Any]],
+) -> None:
+    _seed_usage(client, keys, auth, event_factory)
+    params = _window()
+
+    acme = client.get(
+        "/v1/usage/keys", params=params, headers=auth(keys["acme_read_key"])
+    )
+    assert acme.status_code == 200
+    assert [row["api_key_id"] for row in acme.json()["data"]] == [keys["acme_ingest_id"]]
+    assert acme.json()["data"][0]["requests"] == 3
+    assert acme.json()["meta"]["tenant_id"] == "tenant_acme"
+
+    globex = client.get(
+        "/v1/usage/keys", params=params, headers=auth(keys["globex_read_key"])
+    )
+    assert globex.status_code == 200
+    assert [row["api_key_id"] for row in globex.json()["data"]] == [
+        keys["globex_ingest_id"]
+    ]
+
+    forbidden = client.get(
+        "/v1/usage/keys",
+        params={**params, "tenant_id": "tenant_globex"},
+        headers=auth(keys["acme_read_key"]),
+    )
+    assert forbidden.status_code == 403
+    assert forbidden.json()["error"]["code"] == "tenant_mismatch"
+
+    admin_globex = client.get(
+        "/v1/usage/keys",
+        params={**params, "tenant_id": "tenant_globex"},
+        headers=auth(keys["admin_key"]),
+    )
+    assert admin_globex.status_code == 200
+    assert [row["api_key_id"] for row in admin_globex.json()["data"]] == [
+        keys["globex_ingest_id"]
+    ]
+
+    ingest_scope = client.get(
+        "/v1/usage/keys", params=params, headers=auth(keys["acme_ingest_key"])
+    )
+    assert ingest_scope.status_code == 403
+    assert ingest_scope.json()["error"]["code"] == "insufficient_scope"
+
+
+def test_key_usage_filters_and_empty_results(
+    client: TestClient,
+    keys: dict[str, str],
+    auth: Callable[[str], dict[str, str]],
+    event_factory: Callable[..., dict[str, Any]],
+) -> None:
+    _seed_usage(client, keys, auth, event_factory)
+    params = _window()
+
+    by_key = client.get(
+        "/v1/usage/keys",
+        params={**params, "api_key_id": keys["acme_ingest_id"]},
+        headers=auth(keys["admin_key"]),
+    )
+    assert by_key.status_code == 200
+    assert [row["api_key_id"] for row in by_key.json()["data"]] == [keys["acme_ingest_id"]]
+    assert by_key.json()["data"][0]["requests"] == 3
+
+    by_model = client.get(
+        "/v1/usage/keys",
+        params={**params, "model": "chat"},
+        headers=auth(keys["admin_key"]),
+    )
+    assert by_model.status_code == 200
+    model_rows = {row["api_key_id"]: row["requests"] for row in by_model.json()["data"]}
+    assert model_rows == {keys["acme_ingest_id"]: 2, keys["globex_ingest_id"]: 1}
+
+    failed = client.get(
+        "/v1/usage/keys",
+        params={**params, "status": "failed"},
+        headers=auth(keys["admin_key"]),
+    )
+    assert failed.status_code == 200
+    failed_row = failed.json()["data"][0]
+    assert failed_row["api_key_id"] == keys["acme_ingest_id"]
+    assert failed_row["requests"] == 1
+    assert failed_row["failed"] == 1
+    assert failed_row["input_tokens"] is None
+    assert failed_row["total_tokens"] is None
+    assert failed_row["usage_coverage"] == 1.0
+
+    empty_window = client.get(
+        "/v1/usage/keys",
+        params={
+            "start": "2020-01-01T00:00:00Z",
+            "end": "2020-01-02T00:00:00Z",
+        },
+        headers=auth(keys["admin_key"]),
+    )
+    assert empty_window.status_code == 200
+    assert empty_window.json()["data"] == []
+    assert empty_window.json()["meta"]["has_more"] is False
+
+
+def test_key_usage_pagination_and_invalid_window(
+    client: TestClient,
+    keys: dict[str, str],
+    auth: Callable[[str], dict[str, str]],
+    event_factory: Callable[..., dict[str, Any]],
+) -> None:
+    _seed_usage(client, keys, auth, event_factory)
+    params = _window()
+
+    first = client.get(
+        "/v1/usage/keys",
+        params={**params, "limit": 1},
+        headers=auth(keys["admin_key"]),
+    )
+    assert first.status_code == 200
+    assert len(first.json()["data"]) == 1
+    assert first.json()["meta"]["has_more"] is True
+
+    second = client.get(
+        "/v1/usage/keys",
+        params={**params, "limit": 1, "offset": 1},
+        headers=auth(keys["admin_key"]),
+    )
+    assert second.status_code == 200
+    assert len(second.json()["data"]) == 1
+    assert second.json()["meta"]["has_more"] is False
+
+    all_rows = client.get(
+        "/v1/usage/keys", params=params, headers=auth(keys["admin_key"])
+    ).json()["data"]
+    ordered = [first.json()["data"][0], second.json()["data"][0]]
+    assert [row["api_key_id"] for row in ordered] == sorted(
+        row["api_key_id"] for row in all_rows
+    )
+
+    too_large = client.get(
+        "/v1/usage/keys",
+        params={**params, "limit": 51},
+        headers=auth(keys["admin_key"]),
+    )
+    assert too_large.status_code == 422
+    assert too_large.json()["error"]["code"] == "limit_too_large"
+
+    invalid_window = client.get(
+        "/v1/usage/keys",
+        params={"start": "2026-11-26T10:00:00Z", "end": "2026-11-26T10:00:00Z"},
+        headers=auth(keys["acme_read_key"]),
+    )
+    assert invalid_window.status_code == 422
+    assert invalid_window.json()["error"]["code"] == "invalid_time_range"
+
+
 def test_half_open_time_window(
     client: TestClient,
     keys: dict[str, str],

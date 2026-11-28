@@ -276,6 +276,7 @@ Dedicated endpoints:
 GET /v1/usage/daily?group_by=model
 GET /v1/usage/monthly?group_by=status
 GET /v1/usage/models
+GET /v1/usage/keys
 GET /v1/usage/customers
 ```
 
@@ -283,6 +284,8 @@ GET /v1/usage/customers
 - `/monthly` rows have `month` (`YYYY-MM`).
 - `/models` groups by `model` across all visible tenants for admin; a read key is
   restricted to its tenant.
+- `/keys` groups by `api_key_id`; read keys see only keys from their own tenant's
+  events, admin sees all tenants unless filtered.
 - `/customers` groups by `tenant_id`; read keys see only their own row, admin sees
   all tenants.
 
@@ -381,6 +384,7 @@ rejected by request validation. Deterministic ordering:
 - `/daily`: date ascending, then requested dimensions;
 - `/monthly`: month ascending, then dimensions;
 - `/models`: model ascending;
+- `/keys`: `api_key_id` ascending;
 - `/customers`: tenant ascending.
 
 The totals object is not paginated. `series` in `/v1/usage` is paginated when

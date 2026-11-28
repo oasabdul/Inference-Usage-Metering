@@ -54,8 +54,8 @@ dev = [
 usage-metering = "inference_usage_metering.cli:main"
 
 [project.urls]
-Documentation = "https://github.com/oasabdul/inference-usage-metering/tree/main/docs"
-Repository = "https://github.com/oasabdul/inference-usage-metering"
+Documentation = "https://github.com/oasabdul/Inference-Usage-Metering/tree/main/docs"
+Repository = "https://github.com/oasabdul/Inference-Usage-Metering"
 
 [tool.setuptools]
 package-dir = { "" = "src" }

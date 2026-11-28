@@ -31,12 +31,13 @@ def _store(
     usage_status: str = "available",
     tokens: tuple[int | None, int | None, int | None] = (10, 20, 30),
     duration_ms: int | None = 1000,
+    api_key_id: str = "key_" + "a" * 32,
 ) -> UsageEvent:
     event = UsageEvent(
         event_id=new_event_id(),
         request_id=None,
         tenant_id=tenant_id,
-        api_key_id="key_" + "a" * 32,
+        api_key_id=api_key_id,
         model=model,
         input_tokens=tokens[0],
         output_tokens=tokens[1],
@@ -163,6 +164,39 @@ def test_monthly_and_status_grouping(db_session: Session) -> None:
         ("2026-11", "success"),
         ("2026-12", "failed"),
     }
+
+
+def test_api_key_grouping(db_session: Session) -> None:
+    base = datetime(2026, 11, 26, 10, 0, tzinfo=UTC)
+    key_one = "key_" + "1" * 32
+    key_two = "key_" + "2" * 32
+    _store(db_session, started_at=base, api_key_id=key_one, status="success", tokens=(10, 20, 30))
+    _store(db_session, started_at=base, api_key_id=key_one, status="failed", tokens=(5, 5, 10))
+    _store(
+        db_session,
+        started_at=base,
+        api_key_id=key_two,
+        status="cancelled",
+        usage_status="unavailable",
+        tokens=(None, None, None),
+    )
+    db_session.commit()
+
+    filters = _filters(datetime(2026, 11, 25, tzinfo=UTC), datetime(2026, 11, 28, tzinfo=UTC))
+    rows, has_more = grouped_rows(db_session, filters, group_by=("api_key_id",), limit=10)
+    assert not has_more
+    by_key = {row["api_key_id"]: row for row in rows}
+    assert set(by_key) == {key_one, key_two}
+    assert by_key[key_one]["requests"] == 2
+    assert by_key[key_one]["successful"] == 1
+    assert by_key[key_one]["failed"] == 1
+    assert by_key[key_one]["input_tokens"] == 10
+    assert by_key[key_one]["total_tokens"] == 30
+    assert by_key[key_one]["usage_coverage"] == 1.0
+    assert by_key[key_two]["requests"] == 1
+    assert by_key[key_two]["cancelled"] == 1
+    assert by_key[key_two]["input_tokens"] is None
+    assert by_key[key_two]["usage_coverage"] == 0.0
 
 
 def test_model_and_tenant_grouping(db_session: Session) -> None:

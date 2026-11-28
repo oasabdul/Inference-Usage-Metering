@@ -297,6 +297,14 @@ Returns `{"data":[{"model":"chat", ...metrics}],"meta":{...,"grouped_by":["model
 Admin sees all visible tenants combined unless it filters by tenant. Read keys are
 tenant-scoped.
 
+### `GET /v1/usage/keys`
+
+Returns `{"data":[{"api_key_id":"key_...", ...metrics}],"meta":{...,"grouped_by":["api_key_id"]}}`.
+One row per attribution key with matching usage events, ordered by `api_key_id`
+ascending. Accepts all shared filters and pagination. Read keys see only keys that
+appeared in their own tenant's events; admin sees all visible tenants combined
+unless it filters by tenant. Keys with no matching events are omitted.
+
 ### `GET /v1/usage/customers`
 
 Returns `{"data":[{"tenant_id":"tenant_acme", ...metrics}],"meta":{...,"grouped_by":["tenant_id"]}}`.

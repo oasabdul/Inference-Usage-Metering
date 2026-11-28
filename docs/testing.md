@@ -50,7 +50,7 @@ tests/integration/
   test_system.py         health/ready/metrics, migrations, DB unavailable
   test_ingest.py         single/duplicate/batch/atomic/tenant/denylist/limits
   test_auth.py           scopes, expiry/revocation, key administration, logs
-  test_usage.py          totals/daily/monthly/models/customers, pagination
+  test_usage.py          totals/daily/monthly/models/keys/customers, pagination
   test_exports.py        CSV/JSON envelopes, tenant scoping, row limit
   test_retention_api.py  admin retention dry-run/delete and audit
   test_ratelimit_api.py  429, Redis fail-closed
@@ -75,7 +75,7 @@ The suite covers:
 - failed/cancelled/partial events with known/missing usage;
 - successful-only token totals and NULL-preserving unknown sums;
 - coverage counts and formulas;
-- daily/monthly/model/customer groupings, status/model filters;
+- daily/monthly/model/api-key/customer groupings, status/model filters;
 - pagination and max page enforcement;
 - half-open time windows and invalid ranges;
 - prompt/completion/credential denylist at top level and nested metadata;
