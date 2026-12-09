@@ -1,0 +1,98 @@
+name: Bug report
+description: Report a reproducible defect in the metering service, CLI, or docs.
+title: "[bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug. Please remove API keys, prompts, completions,
+        customer identifiers, and database URLs with passwords from everything you
+        paste here. Security vulnerabilities belong in a private report, not a
+        public issue.
+
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: Preflight
+      options:
+        - label: I searched existing issues and did not find a duplicate.
+          required: true
+        - label: This report contains no secrets, prompts, completions, or customer data.
+          required: true
+        - label: This is not a security vulnerability (those are reported privately).
+          required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the observed behaviour and why it is wrong.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction steps
+      description: Provide the smallest sequence of commands or requests that reproduces the defect.
+      placeholder: |
+        1. Start from a fresh SQLite database with `usage-metering migrate ...`
+        2. Send the following synthetic event with placeholder IDs and token counts.
+        3. Observe the response.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+      description: What did you expect instead?
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Output of `usage-metering version` or the commit SHA.
+      placeholder: "usage-metering 0.1.0"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: deployment
+    attributes:
+      label: Deployment
+      options:
+        - Source checkout with SQLite
+        - Source checkout with PostgreSQL
+        - Docker or Compose
+        - Other (described above)
+    validations:
+      required: true
+
+  - type: input
+    id: python
+    attributes:
+      label: Python version
+      placeholder: "3.11.9"
+    validations:
+      required: false
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Sanitized logs or response body
+      description: Paste only the relevant error envelope or log lines after removing secrets and customer data.
+      render: text
+    validations:
+      required: false
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Configuration shape, database size, rate-limit backend, or anything else that may matter. Do not paste credentials.
+    validations:
+      required: false
