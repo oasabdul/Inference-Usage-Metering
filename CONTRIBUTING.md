@@ -3,7 +3,9 @@ Contributing to inference-usage-metering
 
 Thanks for improving private AI infrastructure tooling. This repository is
 independently adoptable and follows the shared conventions in the parent
-collection.
+collection. Participation is covered by our
+[Code of Conduct](CODE_OF_CONDUCT.md); report concerns to
+[@oasabdul](https://github.com/oasabdul) via GitHub.
 
 ## Development setup
 
