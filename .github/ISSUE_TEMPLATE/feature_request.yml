@@ -1,0 +1,84 @@
+name: Feature request
+description: Propose a scoped improvement to metering, aggregation, operations, or documentation.
+title: "[feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This project intentionally does not store prompts, completions, request
+        bodies, or plaintext keys. Proposals that require content retention,
+        billing/payment processing, or reconstructing missing token usage are out
+        of scope for the current service. Read the known limitations in
+        `CHANGELOG.md` first.
+
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: Preflight
+      options:
+        - label: I searched existing issues and the roadmap for a similar request.
+          required: true
+        - label: This request does not require storing prompts, completions, or request bodies.
+          required: true
+        - label: This request does not require estimating or inventing missing token usage.
+          required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What operational or accounting problem are you trying to solve?
+      placeholder: Describe the current workaround and why it is insufficient.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      description: Describe the smallest change that would solve the problem.
+      placeholder: Include the affected endpoint, CLI command, configuration key, or document.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Existing endpoints, exports, external processing, or simpler workarounds.
+    validations:
+      required: false
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      multiple: true
+      options:
+        - Ingestion and validation
+        - Aggregation and reporting
+        - Authentication and tenant scoping
+        - Exports
+        - Retention and operations
+        - CLI
+        - Documentation
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: compatibility
+    attributes:
+      label: Compatibility and migration impact
+      description: Would this change the event schema, database schema, API response, or retention semantics? Note any migration concerns.
+    validations:
+      required: false
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Synthetic examples and sanitized response shapes are welcome. Do not include secrets or customer data.
+    validations:
+      required: false
