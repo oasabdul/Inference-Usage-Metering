@@ -22,6 +22,18 @@ make test
 `make test` runs `pytest -m "not integration and not gpu"`. Default tests must
 never require PostgreSQL, Redis, Docker, a GPU, or network access.
 
+Optional pre-commit hooks run Ruff lint and formatting on staged files before
+each commit:
+
+```bash
+uvx pre-commit install
+uvx pre-commit run
+```
+
+The hooks do not replace the full check suite below; Ruff and mypy still need to
+pass in CI. Formatting is not yet enforced repository-wide, so avoid mixing a
+whole-repository reformat with a behavioural change.
+
 ## Before opening a pull request
 
 1. Run `uv run ruff check .` and `uv run mypy src`.

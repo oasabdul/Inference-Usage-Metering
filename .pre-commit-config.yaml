@@ -1,0 +1,12 @@
+# Run the same lint and formatting checks used by CI before each commit.
+# Install once per clone with: uvx pre-commit install
+# Run manually on all files with: uvx pre-commit run --all-files
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.8.4
+    hooks:
+      - id: ruff
+        name: ruff lint
+        args: [--fix]
+      - id: ruff-format
+        name: ruff format
