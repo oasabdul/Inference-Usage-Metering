@@ -372,3 +372,69 @@ def test_cross_tenant_duplicate_id_is_conflict(
     assert acme_usage.json()["totals"]["requests"] == 1
     globex_usage = client.get("/v1/usage", headers=auth(keys["globex_read_key"]))
     assert globex_usage.json()["totals"]["requests"] == 0
+
+def test_batch_cross_tenant_duplicate_is_per_item_error(
+    client: TestClient,
+    keys: dict[str, str],
+    auth: Callable[[str], dict[str, str]],
+    event_factory: Callable[..., dict[str, Any]],
+) -> None:
+    acme_event = event_factory()
+    first = client.post(
+        "/v1/events", json=acme_event, headers=auth(keys["acme_ingest_key"])
+    )
+    assert first.status_code == 201
+
+    conflicting = event_factory(
+        event_id=acme_event["event_id"], tenant_id="tenant_globex"
+    )
+    fresh = event_factory(tenant_id="tenant_globex")
+    response = client.post(
+        "/v1/events/batch",
+        json={"events": [conflicting, fresh]},
+        headers=auth(keys["globex_ingest_key"]),
+    )
+    assert response.status_code == 207, response.text
+    payload = response.json()
+    assert payload["summary"] == {
+        "received": 2,
+        "created": 1,
+        "duplicate": 0,
+        "errors": 1,
+    }
+    assert [item["status"] for item in payload["results"]] == ["error", "created"]
+    assert payload["results"][0]["error"]["code"] == "event_id_conflict"
+    assert payload["results"][1]["event_id"] == fresh["event_id"]
+
+    globex_usage = client.get("/v1/usage", headers=auth(keys["globex_read_key"]))
+    assert globex_usage.json()["totals"]["requests"] == 1
+
+
+def test_atomic_batch_cross_tenant_conflict_rolls_back_valid_siblings(
+    client: TestClient,
+    keys: dict[str, str],
+    auth: Callable[[str], dict[str, str]],
+    event_factory: Callable[..., dict[str, Any]],
+) -> None:
+    acme_event = event_factory()
+    first = client.post(
+        "/v1/events", json=acme_event, headers=auth(keys["acme_ingest_key"])
+    )
+    assert first.status_code == 201
+
+    fresh = event_factory(tenant_id="tenant_globex")
+    conflicting = event_factory(
+        event_id=acme_event["event_id"], tenant_id="tenant_globex"
+    )
+    response = client.post(
+        "/v1/events/batch",
+        json={"events": [fresh, conflicting], "atomic": True},
+        headers=auth(keys["globex_ingest_key"]),
+    )
+    assert response.status_code == 422, response.text
+    error = response.json()["error"]
+    assert error["code"] == "atomic_batch_failed"
+    assert error["details"][0]["error"]["code"] == "event_id_conflict"
+
+    globex_usage = client.get("/v1/usage", headers=auth(keys["globex_read_key"]))
+    assert globex_usage.json()["totals"]["requests"] == 0

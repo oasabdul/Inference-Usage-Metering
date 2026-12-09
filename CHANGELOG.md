@@ -12,6 +12,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   time-range, tenant, model, status, and pagination controls; returns request and
   outcome counts, known successful-token sums, and usage coverage per key.
 
+### Tests
+
+- Regression coverage for cross-tenant `event_id` conflicts in non-atomic and
+  atomic batch ingestion, including rollback of valid siblings in atomic mode.
+
 ## [0.1.0] - 2026-11-28
 
 ### Added
