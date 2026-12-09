@@ -358,7 +358,9 @@ The suite covers duplicate and batch idempotency, tenant isolation, scopes, expi
 | Export `422 export_too_large` | Narrow the time range or raise `max_export_rows` |
 | Duration warning | `duration_ms` differs from `completed_at - started_at` by more than 5 s; investigate producer |
 
-Full guidance: [docs/troubleshooting.md](docs/troubleshooting.md).
+Full guidance: [docs/troubleshooting.md](docs/troubleshooting.md). Common
+questions about idempotency, scopes, exports, and retention are answered in
+[docs/faq.md](docs/faq.md).
 
 ## Security
 
