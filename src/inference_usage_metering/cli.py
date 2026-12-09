@@ -344,10 +344,15 @@ def _cmd_retention(args: argparse.Namespace) -> int:
         return 2
     _configure(loaded, stream=sys.stderr)
     settings = loaded.settings
-    days = args.days or settings.retention.days
-    batch_size = args.batch_size or settings.retention.batch_size
-    if days < 1 or batch_size < 1:
-        print("--days and --batch-size must be positive", file=sys.stderr)
+    days = args.days if args.days is not None else settings.retention.days
+    batch_size = (
+        args.batch_size if args.batch_size is not None else settings.retention.batch_size
+    )
+    if not 1 <= days <= 3650:
+        print("--days must be between 1 and 3650", file=sys.stderr)
+        return 2
+    if not 1 <= batch_size <= 10_000:
+        print("--batch-size must be between 1 and 10000", file=sys.stderr)
         return 2
 
     engine = create_db_engine(settings.database)

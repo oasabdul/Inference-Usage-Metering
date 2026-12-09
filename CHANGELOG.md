@@ -17,6 +17,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Regression coverage for cross-tenant `event_id` conflicts in non-atomic and
   atomic batch ingestion, including rollback of valid siblings in atomic mode.
 
+### Fixed
+
+- `usage-metering retention` rejects zero, negative, or oversized `--days` and
+  `--batch-size` overrides instead of silently falling back to configured
+  defaults, matching the admin API bounds of 1–3650 days and 1–10,000 rows.
+
 ## [0.1.0] - 2026-11-28
 
 ### Added

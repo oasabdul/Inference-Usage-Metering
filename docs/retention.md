@@ -42,7 +42,9 @@ usage-metering retention --config /etc/inference-usage-metering/config.yaml \
 ```
 
 Output is JSON with `cutoff`, `days`, `deleted`, `would_delete`, `dry_run`, and
-`batches`. CLI exit code is non-zero on database/schema failure.
+`batches`. CLI exit code is non-zero on database/schema failure. Overrides are
+validated against the same bounds as the admin API; an out-of-range value exits
+`2` without opening the database.
 
 ## Admin API
 

@@ -114,6 +114,28 @@ def test_create_key_prints_once_and_stores_hash(
     assert audit is not None
 
 
+@pytest.mark.parametrize(
+    ("flag", "value", "message"),
+    [
+        ("--days", "0", "--days must be between 1 and 3650"),
+        ("--days", "3651", "--days must be between 1 and 3650"),
+        ("--batch-size", "0", "--batch-size must be between 1 and 10000"),
+        ("--batch-size", "10001", "--batch-size must be between 1 and 10000"),
+    ],
+)
+def test_retention_cli_rejects_out_of_range_overrides(
+    flag: str,
+    value: str,
+    message: str,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    assert (
+        main(["retention", "--config", str(EXAMPLES_CONFIG), flag, value]) == 2
+    )
+    captured = capsys.readouterr()
+    assert message in captured.err
+
+
 def test_export_cli(
     settings: AppConfig,
     database: str,
