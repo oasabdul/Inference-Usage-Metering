@@ -376,7 +376,7 @@ questions about idempotency, scopes, exports, and retention are answered in
 
 ## Contributing
 
-Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/development.md](docs/development.md). Never commit secrets, prompt/completion fixtures, or production data. Run lint, type checks, and the default test suite before opening a pull request.
+Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/development.md](docs/development.md). Never commit secrets, prompt/completion fixtures, or production data. Run lint, type checks, and the default test suite before opening a pull request. Near-term improvements are listed in [docs/roadmap.md](docs/roadmap.md).
 
 ## Licence
 
